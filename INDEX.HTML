@@ -1,0 +1,35 @@
+# Personal IA Assistent SDR
+
+Dashboard pessoal de pré-vendas para a Cardápio Web. A primeira versão abre no navegador e processa os arquivos em memória, no dispositivo. Atualizar a página limpa as importações.
+
+## Executar
+
+Com Python 3, rode `python3 -m http.server 3000` no diretório do projeto e abra `http://localhost:3000`. Clique em **Carregar exemplo fictício** para conferir o painel.
+
+## Plano de integração
+
+1. Exportar um CSV da Meetime e verificar se contém ID da reunião, data marcada, responsável e desfecho. Se o export disponível for de leads e omitir desfechos, buscar o relatório de reuniões ou o campo equivalente no CRM.
+2. Identificar a plataforma do pipeline usando o link. Preferir exportação autorizada para o piloto. Para atualização automática, usar uma API oficial com acesso de leitura, credenciais no servidor e sincronização por ID.
+3. Confirmar quais eventos geram comissão, valores ou percentuais, atribuição ao SDR, competência, pagamento e estornos. Ganhos são comissões pessoais em reais, conforme a premissa inicial. O piloto recebe valores explícitos e não deriva comissão do valor de vendas.
+4. Mapear os cabeçalhos reais para o formato abaixo e validar IDs e status. Se a comissão depender da venda, cruzar os dados por ID estável da oportunidade ou do lead. Conferir vínculos ausentes ou ambíguos antes de atribuir valores.
+5. Comparar um mês fechado com as fontes. Conferir reuniões realizadas, faltas, reagendamentos, comissões e totais filtrados por SDR. Confirmar o fuso e o tratamento de reuniões reagendadas antes de fechar as regras.
+6. Após validar o piloto, decidir se a atualização manual atende ao uso pessoal. Se houver atualização automática ou acesso de equipe, adicionar autenticação e armazenamento privado. Manter dados reais e credenciais fora do GitHub.
+
+## Formato provisório dos CSVs
+
+Use UTF-8, vírgula ou ponto e vírgula e datas AAAA-MM-DD. Cada arquivo substitui a carga anterior daquela fonte.
+
+| Fonte | Cabeçalhos | Status aceitos | Data usada no filtro |
+| --- | --- | --- | --- |
+| Reuniões | id,data,sdr,status | realizada, no_show, pendente, cancelada, reagendada | Dia marcado |
+| Comissões | id,data,sdr,status,comissao_centavos | prevista, paga | Data de referência para previstas e de pagamento para pagas |
+
+Use um ID único por reunião ou lançamento de comissão em cada arquivo. Atribua o mesmo nome de SDR nas duas fontes. Uma comissão de R$ 80,00 usa o valor inteiro 8000. Para evitar dupla contagem, cada comissão deve aparecer somente no status atual.
+
+Agendamentos contam todos os registros de reunião do período, inclusive cancelados e reagendados. A regra é provisória e será ajustada à forma como a Meetime representa reagendamentos. A taxa de no-show divide as faltas pela soma de faltas e reuniões realizadas e fica indisponível quando esse denominador é zero. Previstas e pagas refletem somas distintas. A integração direta com o pipeline depende do link e das permissões disponíveis.
+
+## Identidade Emerald Premium
+
+`theme.css` centraliza cores, estados semânticos, bordas, raios e transições. `styles.css` aplica os tokens ao layout, à navegação responsiva, aos formulários e aos indicadores. `icons.svg` reúne os ícones Lucide usados no painel. Os termos de licença estão em `LICENSE-lucide.txt`.
+
+A versão de produção é estática. Publique `index.html`, `theme.css`, `styles.css`, `icons.svg`, `LICENSE-lucide.txt`, `app.js` e `metrics.js` no mesmo diretório, servidos por HTTP. Nenhuma instalação é necessária para executar o painel.
